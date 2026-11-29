@@ -136510,3 +136510,15 @@
 {"type":"removed","date":"2026-11-29","key":"Fotocasa:164782521","price":49000}
 {"type":"removed","date":"2026-11-29","key":"Fotocasa:191239047","price":170000}
 {"type":"removed","date":"2026-11-29","key":"Fotocasa:191520260","price":198000}
+{"type":"price_drop","date":"2026-11-29","key":"Fotocasa:191112928","from":132000,"to":129000,"pct":2}
+{"type":"new","date":"2026-11-29","key":"Fotocasa:191526213","price":115000}
+{"type":"new","date":"2026-11-29","key":"Fotocasa:191525842","price":155000}
+{"type":"price_drop","date":"2026-11-29","key":"Fotocasa:189421012","from":160000,"to":155000,"pct":3}
+{"type":"back","date":"2026-11-29","key":"Fotocasa:163846334","price":169000}
+{"type":"new","date":"2026-11-29","key":"Fotocasa:187371539","price":102000}
+{"type":"back","date":"2026-11-29","key":"Fotocasa:191068232","price":79900}
+{"type":"back","date":"2026-11-29","key":"Fotocasa:182966027","price":98000}
+{"type":"back","date":"2026-11-29","key":"Fotocasa:179173332","price":32500}
+{"type":"back","date":"2026-11-29","key":"Fotocasa:165607196","price":27000}
+{"type":"removed","date":"2026-11-29","key":"Fotocasa:180754560","price":102000}
+{"type":"back","date":"2026-11-29","key":"pisos.com:60863566766_100700","price":160000}
