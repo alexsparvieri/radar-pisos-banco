@@ -163882,3 +163882,15 @@
 {"type":"removed","date":"2026-12-20","key":"pisos.com:43408106559_100700","price":39000}
 {"type":"removed","date":"2026-12-20","key":"pisos.com:70056337034_106500","price":187000}
 {"type":"removed","date":"2026-12-20","key":"pisos.com:70089090203_106500","price":170000}
+{"type":"removed","date":"2026-12-20","key":"Solvia:272942-224691-O","price":120000}
+{"type":"price_drop","date":"2026-12-20","key":"Fotocasa:191250584","from":138000,"to":129900,"pct":6}
+{"type":"price_drop","date":"2026-12-20","key":"Fotocasa:191236810","from":195000,"to":175000,"pct":10}
+{"type":"new","date":"2026-12-20","key":"Fotocasa:191600766","price":187000}
+{"type":"new","date":"2026-12-20","key":"Fotocasa:191659945","price":170000}
+{"type":"new","date":"2026-12-20","key":"Fotocasa:191701120","price":173000}
+{"type":"price_drop","date":"2026-12-20","key":"Fotocasa:191701088","from":200000,"to":190000,"pct":5}
+{"type":"back","date":"2026-12-20","key":"Fotocasa:189864744","price":145000}
+{"type":"price_drop","date":"2026-12-20","key":"Fotocasa:191619863","from":185000,"to":183000,"pct":1}
+{"type":"price_drop","date":"2026-12-20","key":"Fotocasa:191619770","from":185000,"to":183000,"pct":1}
+{"type":"new","date":"2026-12-20","key":"Fotocasa:191703610","price":169000}
+{"type":"removed","date":"2026-12-20","key":"Fotocasa:188865350","price":199000}
