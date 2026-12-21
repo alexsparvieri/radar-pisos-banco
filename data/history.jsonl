@@ -163894,3 +163894,12 @@
 {"type":"price_drop","date":"2026-12-20","key":"Fotocasa:191619770","from":185000,"to":183000,"pct":1}
 {"type":"new","date":"2026-12-20","key":"Fotocasa:191703610","price":169000}
 {"type":"removed","date":"2026-12-20","key":"Fotocasa:188865350","price":199000}
+{"type":"price_up","date":"2026-12-21","key":"Altamira:2040_0159_PE0001","from":30000,"to":35000,"pct":-17}
+{"type":"price_up","date":"2026-12-21","key":"Altamira:2040_0158_PE0001","from":31000,"to":34500,"pct":-11}
+{"type":"price_up","date":"2026-12-21","key":"Altamira:2040_0174_PE0001","from":15000,"to":19500,"pct":-30}
+{"type":"price_up","date":"2026-12-21","key":"Altamira:2040_0086_PE0001","from":39000,"to":44000,"pct":-13}
+{"type":"price_up","date":"2026-12-21","key":"Altamira:2040_0399_PE0001","from":31000,"to":34500,"pct":-11}
+{"type":"price_up","date":"2026-12-21","key":"Altamira:2040_0007_PE0001","from":29500,"to":32500,"pct":-10}
+{"type":"back","date":"2026-12-21","key":"Fotocasa:191055586","price":187000}
+{"type":"new","date":"2026-12-21","key":"pisos.com:68403685120_100600","price":138000}
+{"type":"new","date":"2026-12-21","key":"pisos.com:70099208232_106600","price":64000}
