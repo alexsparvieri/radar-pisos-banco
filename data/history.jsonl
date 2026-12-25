@@ -168319,3 +168319,13 @@
 {"type":"removed","date":"2026-12-25","key":"Fotocasa:191272949","price":192000}
 {"type":"removed","date":"2026-12-25","key":"Fotocasa:191366881","price":125000}
 {"type":"removed","date":"2026-12-25","key":"Fotocasa:191497724","price":146000}
+{"type":"back","date":"2026-12-25","key":"Hipoges:LIRE-06614","price":138000}
+{"type":"new","date":"2026-12-25","key":"Fotocasa:191731041","price":96000}
+{"type":"back","date":"2026-12-25","key":"Fotocasa:191438666","price":145000}
+{"type":"new","date":"2026-12-25","key":"Fotocasa:191730069","price":126000}
+{"type":"price_drop","date":"2026-12-25","key":"Fotocasa:187517764","from":135000,"to":130000,"pct":4}
+{"type":"price_drop","date":"2026-12-25","key":"Fotocasa:188282030","from":133999,"to":133000,"pct":1}
+{"type":"price_drop","date":"2026-12-25","key":"Fotocasa:191021697","from":44899,"to":44000,"pct":2}
+{"type":"price_drop","date":"2026-12-25","key":"pisos.com:68336524623_100500","from":160000,"to":159100,"pct":1}
+{"type":"price_drop","date":"2026-12-25","key":"pisos.com:55851336008_106700","from":126000,"to":95000,"pct":25}
+{"type":"price_drop","date":"2026-12-25","key":"pisos.com:68408675187_100500","from":161500,"to":138750,"pct":14}
