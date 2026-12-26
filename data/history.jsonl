@@ -168364,3 +168364,6 @@
 {"type":"removed","date":"2026-12-26","key":"Fotocasa:162566846","price":21900}
 {"type":"removed","date":"2026-12-26","key":"Fotocasa:190967484","price":169000}
 {"type":"new","date":"2026-12-26","key":"pisos.com:70099890647_106400","price":169000}
+{"type":"new","date":"2026-12-26","key":"Aliseda:ant00030648024","price":190800}
+{"type":"new","date":"2026-12-26","key":"Fotocasa:191734272","price":129000}
+{"type":"price_drop","date":"2026-12-26","key":"Fotocasa:191467601","from":161500,"to":138750,"pct":14}
