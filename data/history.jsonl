@@ -170315,3 +170315,10 @@
 {"type":"back","date":"2026-12-27","key":"Fotocasa:191200011","price":84000}
 {"type":"removed","date":"2026-12-27","key":"pisos.com:70069465193_106400","price":185000}
 {"type":"removed","date":"2026-12-27","key":"pisos.com:70001861356_106400","price":30000}
+{"type":"new","date":"2026-12-27","key":"Fotocasa:191737557","price":179000}
+{"type":"back","date":"2026-12-27","key":"Fotocasa:191497724","price":146000}
+{"type":"back","date":"2026-12-27","key":"Fotocasa:182956041","price":90000}
+{"type":"price_up","date":"2026-12-27","key":"Fotocasa:191679597","from":156000,"to":164000,"pct":-5}
+{"type":"back","date":"2026-12-27","key":"Fotocasa:190561516","price":72000}
+{"type":"price_drop","date":"2026-12-27","key":"Fotocasa:190561516","from":76000,"to":72000,"pct":5}
+{"type":"price_drop","date":"2026-12-27","key":"Fotocasa:190705396","from":87000,"to":84999,"pct":2}
