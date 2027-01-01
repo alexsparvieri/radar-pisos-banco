@@ -171012,3 +171012,12 @@
 {"type":"removed","date":"2026-12-31","key":"Fotocasa:191742638","price":195000}
 {"type":"removed","date":"2026-12-31","key":"Fotocasa:190335083","price":110000}
 {"type":"removed","date":"2026-12-31","key":"pisos.com:70097994570_106400","price":165000}
+{"type":"removed","date":"2027-01-01","key":"Solvia:250678-205595-O","price":115000}
+{"type":"new","date":"2027-01-01","key":"Fotocasa:191765658","price":163000}
+{"type":"new","date":"2027-01-01","key":"Fotocasa:188324261","price":115000}
+{"type":"back","date":"2027-01-01","key":"Fotocasa:177805666","price":75000}
+{"type":"back","date":"2027-01-01","key":"Fotocasa:183014864","price":75000}
+{"type":"back","date":"2027-01-01","key":"Fotocasa:189077011","price":79900}
+{"type":"back","date":"2027-01-01","key":"Fotocasa:190481339","price":165000}
+{"type":"price_drop","date":"2027-01-01","key":"Fotocasa:190481339","from":190000,"to":165000,"pct":13}
+{"type":"removed","date":"2027-01-01","key":"pisos.com:70048311804_100200","price":175000}
