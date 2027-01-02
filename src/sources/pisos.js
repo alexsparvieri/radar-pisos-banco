@@ -12,7 +12,7 @@ export function parsePage(html, cat) {
   const $ = cheerio.load(html);
   const geo = new Map();
   $('script[type="application/ld+json"]').each((_, s) => {
-    try { const j = JSON.parse($(s).html()); if (j.url && j.geo) geo.set(j.url, { lat: toNum(j.geo.latitude), lng: toNum(j.geo.longitude), img: j.image }); } catch { /* ignorar */ }
+    try { const j = JSON.parse($(s).html()); if (j.url && j.geo) geo.set(j.url, { lat: Number(j.geo.latitude) || null, lng: Number(j.geo.longitude) || null, img: j.image }); } catch { /* ignorar */ }
   });
   const out = [];
   $('.ad-preview').each((_, el) => {

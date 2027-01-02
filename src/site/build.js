@@ -7,10 +7,14 @@ import { MAX_PRICE, TEXTO_REGLAS } from '../rules.js';
 import { MUNICIPIOS } from '../zona.js';
 import { ladoN340 } from '../geo/n340.js';
 
-// análisis IA de terrenos → compacto para la web: p pendiente, d dificultad, x excavación, n notas, c confianza
-function packAnalisis(a) {
-  if (!a || a.sin_fotos || a.indeterminado || !a.pendiente) return a ? { p: 'indeterminado' } : null;
-  return { p: a.pendiente, d: a.dificultad, x: a.excavacion, n: a.notas, c: a.confianza, e: a.estructuras || [] };
+// terrenos → compacto para la web: p pendiente, s pendiente en % (medida por elevación), y del análisis IA de fotos
+// (opcional): d dificultad, x excavación, n notas, c confianza. La pendiente medida manda sobre la estimada por fotos.
+function packAnalisis(o) {
+  const a = o.analisis && !o.analisis.sin_fotos && !o.analisis.indeterminado && o.analisis.pendiente ? o.analisis : null;
+  const r = o.relieve?.pendiente ? o.relieve : null;
+  if (!a && !r) return o.cat === 'terreno' ? { p: 'indeterminado' } : null;
+  return { p: r ? r.pendiente : a.pendiente, ...(r ? { s: Math.round(r.pct) } : {}),
+    ...(a ? { d: a.dificultad, x: a.excavacion, n: a.notas, c: a.confianza, e: a.estructuras || [] } : {}) };
 }
 
 export function buildSite(listings, log = console.log) {
@@ -19,14 +23,15 @@ export function buildSite(listings, log = console.log) {
   const rows = all.map((o) => {
     const lado = ladoN340(o.lat, o.lng);
     return { s: o.src, u: o.url, t: o.title, ty: o.type, k: kindOf(o), m: o.muni, c: o.comarca, p: o.price, po: o.priceOld || o.prevPrice || null, q: o.m2, r: o.rooms, b: o.baths, g: o.img, gs: packImgs(o), f: (o.flags || []).filter((x) => !/^Anuncia:/.test(x)).join(' | '), ag: o.agency || (o.flags || []).find((x) => /^Anuncia:/.test(x))?.slice(9) || null, tb: o.tambien || null, e: o.eur_m2, fs: o.baseline ? null : o.firstSeen, pd: o.dropPct || null,
-      n: lado ? lado.lado : null, nk: lado ? lado.km : null, ge: o.geo || (o.lat != null ? 'portal' : null), an: packAnalisis(o.analisis) };
+      n: lado ? lado.lado : null, nk: lado ? lado.km : null, ge: o.geo || (o.lat != null ? 'portal' : null), an: packAnalisis(o) };
   });
   const comarcas = [...new Set(rows.map((r) => r.c))].sort((a, b) => a.localeCompare(b));
   const srcs = [...new Set(rows.map((r) => r.s))].sort();
   const events = readHistory(300).filter((e) => ['new', 'price_drop', 'price_up'].includes(e.type)).reverse().slice(0, 40)
     .map((e) => ({ ...e, l: listings[e.key] })).filter((e) => e.l && !e.l.removed)
     .map((e) => ({ type: e.type, date: e.date, t: e.l.title, m: e.l.muni, p: e.l.price, from: e.from, pct: e.pct, u: e.l.url, s: e.l.src }));
-  const html = template({ comarcas, srcs, generated, events, total: rows.length });
+  const hayIA = rows.some((r) => r.an && (r.an.d || r.an.x)); // sin análisis de fotos no se ofrecen esos filtros
+  const html = template({ comarcas, srcs, generated, events, total: rows.length, hayIA });
   fs.mkdirSync(path.join(ROOT, 'docs'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'docs', 'index.html'), html);
   // los datos van aparte para que la página cargue rápido en el móvil (GitHub Pages los sirve comprimidos)
@@ -36,7 +41,7 @@ export function buildSite(listings, log = console.log) {
 }
 
 // Texto del encabezado: zona y reglas del catálogo, generado desde la configuración real
-function reglasHtml() {
+function reglasHtml(hayIA) {
   const porComarca = {};
   for (const m of MUNICIPIOS) (porComarca[m.comarca] = porComarca[m.comarca] || []).push(m.name);
   const nucleo = Object.keys(porComarca).filter((c) => !/límite/.test(c));
@@ -46,7 +51,7 @@ function reglasHtml() {
 <li><b>Zona:</b> de Tarragona capital a Barcelona capital y hasta ~50 km hacia el interior. Comarcas: ${nucleo.join(', ')} (${MUNICIPIOS.filter((m) => !/límite/.test(m.comarca)).length} municipios). Zonas límite, incluidas por defecto y desmarcables: ${limite.map((c) => c.replace(/ \(.*\)/, '')).join(' y ')}.</li>
 <li><b>Precio:</b> ${TEXTO_REGLAS.precio}. Los anuncios sin precio publicado no entran.</li>
 <li><b>Qué queda fuera:</b> ${TEXTO_REGLAS.fuera.replace('Fuera del catálogo: ', '')}.</li>
-<li><b>Terrenos:</b> ${TEXTO_REGLAS.terrenos.replace('Terrenos: ', '')}. Además, una IA (Claude) analiza las fotos de cada terreno y estima la <b>pendiente</b>, la <b>dificultad de cimentación</b> y si la <b>excavación</b> ya está hecha. Es una estimación visual orientativa: no sustituye una visita ni un estudio geotécnico.</li>
+<li><b>Terrenos:</b> ${TEXTO_REGLAS.terrenos.replace('Terrenos: ', '')}. La <b>pendiente</b> se calcula con un modelo de elevación (EU-DEM, celdas de 25 m) en la ubicación que publica el anuncio: llano &lt;3 %, suave 3-10 %, moderada 10-25 %, fuerte &gt;25 %. Es aproximada (si la ubicación del anuncio no es exacta, tampoco lo es) y no se calcula cuando solo se conoce el municipio. No sustituye una visita.${hayIA ? ' Además, una IA analiza las fotos y estima la <b>dificultad de cimentación</b> y si la <b>excavación</b> ya está hecha.' : ''}</li>
 <li><b>Lado de la N-340:</b> cada anuncio se clasifica como «entre la N-340 y el mar» o «interior» según su ubicación respecto a la traza de la carretera (OpenStreetMap). Entre Tarragona y El Vendrell la N-340 va por la costa; desde El Vendrell sube por L'Arboç, Vilafranca, Sant Sadurní, Martorell y Molins de Rei, así que el Garraf y el litoral del Baix Llobregat cuentan como «hacia el mar». Los anuncios que llegan sin coordenadas se geolocalizan por su dirección; si solo se conoce el municipio, la clasificación es aproximada y se indica.</li>
 <li><b>Fuentes:</b> bancos y servicers (Solvia, Aliseda, Servihabitat, Altamira, Hipoges, Unicaja, Bankinter) y portales generalistas (fotocasa, pisos.com). Un mismo inmueble anunciado en varios sitios aparece una sola vez, con enlace a los demás anuncios.</li>
 <li><b>Actualización:</b> 4 veces al día. La tarjeta con borde verde es un alta de los últimos 7 días.</li>
@@ -79,7 +84,7 @@ function ms(id, label, options, allLabel) {
   return `<div class="ms" id="${id}"><span class="lbl">${label}</span><details><summary data-all="${allLabel}">${allLabel}</summary><div class="opts"><button type="button" class="clr">Todos</button>${options.map(([v, t]) => `<label><input type="checkbox" value="${esc(v)}"> ${esc(t)}</label>`).join('')}</div></details></div>`;
 }
 
-function template({ comarcas, srcs, generated, events, total }) {
+function template({ comarcas, srcs, generated, events, total, hayIA }) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Radar Penedès–Barcelona</title>
 <meta name="description" content="Inmuebles de bancos y servicers a la venta entre Tarragona y Barcelona, hasta 50 km hacia el interior">
@@ -154,7 +159,7 @@ h1{font:600 clamp(26px,4vw,38px)/1.05 Fraunces,Georgia,serif;margin:0;letter-spa
  .body{padding:12px 14px 14px;gap:8px}.price b{font-size:26px}.price s,.price .m2{font-size:15px}.title{font-size:18px}.loc{font-size:16px}.feat{font-size:16px}.tag{font-size:14px;padding:4px 10px}.ag{font-size:14px}.row2{font-size:15px}.rules{font-size:15px}}
 </style></head><body><div class="wrap">
 <header><h1>Radar Penedès–Barcelona</h1><div class="sub">Pisos, casas y terrenos hasta <b>${MAX_PRICE.toLocaleString('es-ES')} €</b> · Tarragona → Barcelona, hasta ~50 km hacia el interior · bancos, servicers y portales · actualizado <b>${generated}</b></div></header>
-${reglasHtml()}
+${reglasHtml(hayIA)}
 <div class="stats" id="stats"></div>
 <div class="panel"><div class="filters">
 <label class="q">Buscar<input id="q" type="search" placeholder="municipio, calle, tipo…"></label>
@@ -163,7 +168,7 @@ ${ms('fc', 'Comarca', comarcas.map((c) => [c, c]), 'Todas')}
 ${ms('fm', 'Municipio', [], 'Todos')}
 ${ms('ft', 'Tipo', KINDS, 'Todos')}
 <label>Respecto a la N-340<select id="fz"><option value="">Todos</option><option value="mar">Entre la N-340 y el mar</option><option value="interior">Interior (arriba de la N-340)</option></select></label>
-${ms('fa', 'Terreno (fotos IA)', [['llano', 'Pendiente: llano'], ['suave', 'Pendiente: suave'], ['moderada', 'Pendiente: moderada'], ['fuerte', 'Pendiente: fuerte'], ['exc_hecha', 'Excavación hecha o parcial'], ['exc_no', 'Sin excavación'], ['cim_baja', 'Cimentación fácil'], ['cim_alta', 'Cimentación difícil'], ['sin', 'Sin analizar / indeterminado']], 'Todos')}
+${ms('fa', 'Terreno (pendiente)', [['llano', 'Pendiente: llano'], ['suave', 'Pendiente: suave'], ['moderada', 'Pendiente: moderada'], ['fuerte', 'Pendiente: fuerte'], ...(hayIA ? [['exc_hecha', 'Excavación hecha o parcial'], ['exc_no', 'Sin excavación'], ['cim_baja', 'Cimentación fácil'], ['cim_alta', 'Cimentación difícil']] : []), ['sin', 'Sin dato de pendiente']], 'Todos')}
 <div class="pair"><label>Precio mín. €<input id="fpmin" type="number" step="10000" placeholder="0"></label><label>Precio máx. €<input id="fp" type="number" step="10000" placeholder="sin límite"></label></div>
 <div class="pair"><label>m² mín.<input id="fq" type="number" step="10" placeholder="0"></label><label>Orden<select id="so"><option value="p" selected>Precio ↑</option><option value="-p">Precio ↓</option><option value="new">Novedades primero</option><option value="e">€/m² ↑</option><option value="-e">€/m² ↓</option><option value="-q">m² ↓</option><option value="m">Municipio</option></select></label></div>
 </div><div class="row2">
@@ -202,8 +207,8 @@ function tags(r){const out=[];const f=r.f.toLowerCase();
  if(/promoci.n/.test(f))out.push(['','Promoción']);
  if(r.k==='terreno')out.push(['','Terreno urbano']);
  if(r.n)out.push([r.n==='mar'?'g':'',r.n==='mar'?'Entre la N-340 y el mar':'Interior de la N-340',(r.ge==='municipio'?' (aprox., por municipio)':'')]);
- if(r.an&&r.an.p&&r.an.p!=='indeterminado'){const PEND={llano:'g',suave:'g',moderada:'w',fuerte:'b'};out.push([PEND[r.an.p]||'','Pendiente '+r.an.p]);const DIF={baja:'g',media:'w',alta:'b'};if(r.an.d&&r.an.d!=='indeterminado')out.push([DIF[r.an.d]||'','Cimentación: dificultad '+r.an.d]);if(r.an.x&&r.an.x!=='indeterminado')out.push([r.an.x==='no'?'':'g',r.an.x==='no'?'Sin excavar':'Excavación '+r.an.x]);}
- else if(r.k==='terreno'&&r.an)out.push(['','Fotos no concluyentes (IA)']);
+ if(r.an&&r.an.p&&r.an.p!=='indeterminado'){const PEND={llano:'g',suave:'g',moderada:'w',fuerte:'b'};out.push([PEND[r.an.p]||'','Pendiente '+r.an.p+(r.an.s!=null?' (~'+r.an.s+' %)':'')]);const DIF={baja:'g',media:'w',alta:'b'};if(r.an.d&&r.an.d!=='indeterminado')out.push([DIF[r.an.d]||'','Cimentación: dificultad '+r.an.d]);if(r.an.x&&r.an.x!=='indeterminado')out.push([r.an.x==='no'?'':'g',r.an.x==='no'?'Sin excavar':'Excavación '+r.an.x]);}
+ else if(r.k==='terreno')out.push(['','Sin dato de pendiente']);
  if(/nuevo|oportunidad|top/i.test(r.f)&&r.s==='pisos.com')out.push(['','Destacado en pisos.com']);
  if(r.po&&r.p&&r.po>r.p)out.push(['g','Rebajado −'+Math.round(100-100*r.p/r.po)+'%']);
  return out}
@@ -215,7 +220,7 @@ function apply(){const [q,fpmin,fp,fq,so,fz,fn,fi,fl]=SIMPLE.map(e=>e.type==='ch
  else{const k=so.replace('-','');const dir=so.startsWith('-')?-1:1;L.sort((a,b)=>{if(k==='m')return (a.m||'').localeCompare(b.m||'');const x=a[k],y=b[k];if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x-y)*dir})}
  $('count').textContent=L.length+' de '+D.length;
  // resumen de filtros activos + botón para quitarlos (evita el "¿por qué veo tan pocos?")
- const act=[];if(qq)act.push('texto: '+qq);if(S.length)act.push('entidad: '+S.join(', '));if(C.length)act.push('comarca: '+C.join(', '));if(M.length)act.push('municipio: '+M.join(', '));if(T.length)act.push('tipo: '+T.join(', '));if(A.length)act.push('terreno IA: '+A.join(', '));if(fz)act.push(fz==='mar'?'entre la N-340 y el mar':'interior de la N-340');if(fpmin)act.push('desde '+fmt(+fpmin)+' €');if(fp)act.push('hasta '+fmt(+fp)+' €');if(fq)act.push('≥ '+fq+' m²');if(fn)act.push('altas 7 días');if(fi)act.push('solo con foto');if(!fl)act.push('sin zonas límite');
+ const act=[];if(qq)act.push('texto: '+qq);if(S.length)act.push('entidad: '+S.join(', '));if(C.length)act.push('comarca: '+C.join(', '));if(M.length)act.push('municipio: '+M.join(', '));if(T.length)act.push('tipo: '+T.join(', '));if(A.length)act.push('terreno: '+A.join(', '));if(fz)act.push(fz==='mar'?'entre la N-340 y el mar':'interior de la N-340');if(fpmin)act.push('desde '+fmt(+fpmin)+' €');if(fp)act.push('hasta '+fmt(+fp)+' €');if(fq)act.push('≥ '+fq+' m²');if(fn)act.push('altas 7 días');if(fi)act.push('solo con foto');if(!fl)act.push('sin zonas límite');
  $('active').innerHTML=act.map(a=>'<span>'+esc(a)+'</span>').join('');$('clrall').hidden=!act.length;
  const g=$('grid');g.innerHTML='';
  for(const r of L.slice(0,shown)){const el=document.createElement('article');el.className='card'+(recent(r.fs)?' new':'');

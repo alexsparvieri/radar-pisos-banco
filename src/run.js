@@ -21,6 +21,7 @@ import { fetchFotocasa } from './sources/fotocasa.js';
 import { fetchPisos } from './sources/pisos.js';
 import { motivoExclusion } from './rules.js';
 import { analizarPendientes } from './analisis/terrenos.js';
+import { calcularPendientes } from './geo/pendiente.js';
 import { geocodificarPendientes } from './geo/geocode.js';
 
 // Orden = prioridad al deduplicar (el mismo inmueble anunciado en varios sitios se queda con la primera fuente)
@@ -150,6 +151,8 @@ if (!DRY) {
   saveListings(next);
   // Anuncios sin coordenadas: geolocalizar por dirección (Nominatim, 1 petición/s, tope por corrida) para el filtro de la N-340
   try { if (await geocodificarPendientes(next, { log })) saveListings(next); } catch (e) { log('geocode:', e.message); }
+  // Terrenos: pendiente por elevación del terreno (sin IA).
+  try { if (await calcularPendientes(next, { log })) saveListings(next); } catch (e) { log('pendiente:', e.message); }
   // Terrenos: análisis de fotos con Claude (pendiente, cimentación, excavación). Solo los que aún no lo tienen.
   try { if (await analizarPendientes(next, { log })) saveListings(next); } catch (e) { log('analisis:', e.message); }
   appendHistory(events);

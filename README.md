@@ -41,7 +41,13 @@ Descartados tras comprobarlos (20‑sep‑2026): **Haya** (dominio dado de baja,
 Portales generalistas: fotocasa y pisos.com conectados. Habitaclia comparte anuncios con fotocasa (conector escrito, desactivado).
 idealista, yaencontre, indomio y milanuncios bloquean el acceso automático (403); tucasa y thinkspain son legibles y quedan pendientes.
 
-## Análisis de terrenos con IA
+## Pendiente de los terrenos (sin IA)
+
+`src/geo/pendiente.js` mide la altura del terreno en 4 puntos a 40 m de la ubicación del anuncio (modelo EU-DEM de 25 m, `api.opentopodata.org`, gratis y sin clave)
+y guarda la pendiente en % y su grado: llano <3 %, suave 3-10 %, moderada 10-25 %, fuerte >25 %. Es aproximada y no se calcula para anuncios ubicados solo por municipio.
+Se ejecuta en cada corrida; para hacerlo a mano: `node scripts/pendientes.js`.
+
+## Análisis de terrenos con IA (opcional)
 
 Para cada terreno del catálogo, `src/analisis/terrenos.js` envía hasta 4 fotos a Claude (modelo `claude-opus-5` por defecto) y guarda en el anuncio
 una estimación estructurada: **pendiente** (llano / suave / moderada / fuerte), **dificultad de cimentación** (baja / media / alta),
